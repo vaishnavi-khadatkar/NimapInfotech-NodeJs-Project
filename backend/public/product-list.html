@@ -49,7 +49,9 @@
             totalPages = res.totalPages;
             let rows = "";
             res.data.forEach((p) => {
-              rows = rows + `<tr><td>${p.product_id}</td><td>${p.product_name}</td><td>${p.category_id}</td><td>${p.category_name}</td></tr>`;
+              rows =
+                rows +
+                `<tr><td>${p.product_id}</td><td>${p.product_name}</td><td>${p.category_id}</td><td>${p.category_name}</td></tr>`;
             });
             tableBody.innerHTML = rows;
             pageSpan.innerText = page;
