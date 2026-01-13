@@ -1,84 +1,95 @@
 <!DOCTYPE html>
 <html>
-<head>
-<title>Product Master</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
+  <head>
+    <title>Product Master</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h2>Product Master</h2>
 
-<div class="container">
-<h2>Product Master</h2>
+      <form action="/products/add" method="post">
+        <input name="product_name" placeholder="Enter Product" required />
+        <select name="category_id" id="catSelect" required></select>
+        <button>Add Product</button>
+      </form>
 
-<form action="/product/add" method="post">
-  <input name="product_name" placeholder="Enter Product" required>
-  <select name="category_id" id="catSelect" required></select>
-  <button>Add Product</button>
-</form>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Category</th>
+          </tr>
+        </thead>
+        <tbody id="prodTable"></tbody>
+      </table>
 
-<table>
-<thead>
-<tr><th>ID</th><th>Name</th><th>Category</th></tr>
-</thead>
-<tbody id="prodTable"></tbody>
-</table>
+      <div class="pagination">
+        <button id="prevBtn">Previous</button>
+        <span id="page">1</span>
+        <button id="nextBtn">Next</button>
+      </div>
 
-<div class="pagination">
-  <button id="prevBtn">Prev</button>
-  <span id="page">1</span>
-  <button id="nextBtn">Next</button>
-</div>
+      <div style="margin-top: 20px">
+        <button onclick="location.href='category.html'">
+          Go to Category Page
+        </button>
+        <button onclick="location.href='product-list.html'">
+          Go to Product List
+        </button>
+      </div>
+    </div>
 
-<div style="margin-top:20px;">
-  <button onclick="location.href='category.html'">Go to Category Page</button>
-  <button onclick="location.href='product-list.html'">Go to Product List</button>
-</div>
+    <script>
+      const catSelect = document.getElementById("catSelect");
 
-</div>
+      fetch("/category/list?page=1")
+        .then((r) => r.json())
+        .then((res) => {
+          let options = "";
+          res.data.forEach((c) => {
+            options = options + `<option value="${c.category_id}">${c.category_name}</option>`;
+          });
+          catSelect.innerHTML = options;
+        });
 
-<script>
-const catSelect = document.getElementById("catSelect");
+      let page = 1;
+      let totalPages = 1;
+      const tableBody = document.getElementById("prodTable");
+      const pageSpan = document.getElementById("page");
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
 
-fetch("/category/list?page=1")
-.then(r=>r.json())
-.then(res=>{
- let options = "";
- res.data.forEach(c=>{
-   options += `<option value="${c.category_id}">${c.category_name}</option>`;
- });
- catSelect.innerHTML = options;
-});
+      function load() {
+        fetch("/products/list?page=" + page)
+          .then((res) => res.json())
+          .then((res) => {
+            totalPages = res.totalPages;
+            let rows = "";
+            res.data.forEach((p) => {
+              rows = rows + `<tr><td>${p.product_id}</td><td>${p.product_name}</td><td>${p.category_name}</td></tr>`;
+            });
+            tableBody.innerHTML = rows;
+            pageSpan.innerText = page;
+            prevBtn.disabled = page <= 1;
+            nextBtn.disabled = page >= totalPages;
+          });
+      }
 
-let page = 1;
-let totalPages = 1;
-const tableBody = document.getElementById("prodTable");
-const pageSpan = document.getElementById("page");
-const prevBtn = document.getElementById("prevBtn");
-const nextBtn = document.getElementById("nextBtn");
-
-function load(){
- fetch("/products-list?page="+page)
- .then(res=>res.json())
- .then(res=>{
-   const data = res.data;
-   totalPages = res.totalPages;
-
-   let rows = "";
-   data.forEach(p=>{
-     rows += `<tr><td>${p.product_id}</td><td>${p.product_name}</td><td>${p.category_name}</td></tr>`;
-   });
-   tableBody.innerHTML = rows;
-
-   pageSpan.innerText = page;
-   prevBtn.disabled = (page<=1);
-   nextBtn.disabled = (page>=totalPages);
- });
-}
-
-prevBtn.onclick = ()=>{ if(page>1){ page--; load(); }};
-nextBtn.onclick = ()=>{ if(page<totalPages){ page++; load(); }};
-
-load();
-</script>
-
-</body>
+      prevBtn.onclick = () => {
+        if (page > 1) {
+          page--;
+          load();
+        }
+      };
+      nextBtn.onclick = () => {
+        if (page < totalPages) {
+          page++;
+          load();
+        }
+      };
+      load();
+    </script>
+  </body>
 </html>

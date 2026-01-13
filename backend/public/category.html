@@ -1,77 +1,87 @@
 <!DOCTYPE html>
 <html>
-<head>
-<title>Category Master</title>
-<link rel="stylesheet" href="style.css">
-<style>
-.pagination button:disabled { opacity:0.5; cursor:not-allowed; }
-</style>
-</head>
-<body>
+  <head>
+    <title>Category Master</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      .pagination button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    </style>
+  </head>
 
-<div class="container">
-<h2>Category Master</h2>
+  <body>
+    <div class="container">
+      <h2>Category Master</h2>
 
-<form action="/category/add" method="post">
-  <input name="category_name" placeholder="Enter Category" required>
-  <button>Add Category</button>
-</form>
+      <form action="/category/add" method="post">
+        <input name="category_name" placeholder="Enter Category" required />
+        <button>Add Category</button>
+      </form>
 
-<table>
-<thead>
-<tr><th>ID</th><th>Name</th></tr>
-</thead>
-<tbody id="catTable"></tbody>
-</table>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+          </tr>
+        </thead>
+        <tbody id="catTable"></tbody>
+      </table>
 
-<div class="pagination">
-  <button id="prevBtn">Prev</button>
-  <span id="page">1</span>
-  <button id="nextBtn">Next</button>
-</div>
+      <div class="pagination">
+        <button id="prevBtn">Previous</button>
+        <span id="page">1</span>
+        <button id="nextBtn">Next</button>
+      </div>
 
-<div style="margin-top:20px;">
-  <button onclick="location.href='product.html'">Go to Product Page</button>
-</div>
+      <div style="margin-top: 20px">
+        <button onclick="location.href='product.html'">
+          Go to Product Page
+        </button>
+      </div>
+    </div>
 
-</div>
+    <script>
+      let page = 1;
+      let totalPages = 1;
+      const pageSize = 10;
+      const tableBody = document.getElementById("catTable");
+      const pageSpan = document.getElementById("page");
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
 
-<script>
-let page = 1;
-let totalPages = 1;
-const pageSize = 10; 
+      function load() {
+        fetch("/category/list?page=" + page)
+          .then((res) => res.json())
+          .then((res) => {
+            totalPages = res.totalPages;
+            let rows = "";
+            res.data.forEach((c, i) => {
+              const no = (page - 1) * pageSize + i + 1;
+              rows = rows + `<tr><td>${no}</td><td>${c.category_name}</td></tr>`;
+            });
+            tableBody.innerHTML = rows;
+            pageSpan.innerText = page;
+            prevBtn.disabled = page <= 1;
+            nextBtn.disabled = page >= totalPages;
+          });
+      }
 
-const tableBody = document.getElementById("catTable");
-const pageSpan = document.getElementById("page");
-const prevBtn = document.getElementById("prevBtn");
-const nextBtn = document.getElementById("nextBtn");
-
-function load(){
- fetch("/category/list?page="+page)
- .then(res=>res.json())
- .then(res=>{
-   const data = res.data;
-   totalPages = res.totalPages;
-
-   let rows = "";
-   data.forEach((c,index)=>{
-     
-     const rowNumber = (page-1)*pageSize + index + 1;
-     rows += `<tr><td>${rowNumber}</td><td>${c.category_name}</td></tr>`;
-   });
-   tableBody.innerHTML = rows;
-
-   pageSpan.innerText = page;
-   prevBtn.disabled = (page<=1);
-   nextBtn.disabled = (page>=totalPages);
- });
-}
-
-prevBtn.onclick = ()=>{ if(page>1){ page--; load(); }};
-nextBtn.onclick = ()=>{ if(page<totalPages){ page++; load(); }};
-
-load();
-</script>
-
-</body>
+      prevBtn.onclick = () => {
+        if (page > 1) {
+          page--;
+          load();
+        }
+      };
+      nextBtn.onclick = () => {
+        if (page < totalPages) {
+          page++;
+          load();
+        }
+      };
+      load();
+    </script>
+  </body>
 </html>

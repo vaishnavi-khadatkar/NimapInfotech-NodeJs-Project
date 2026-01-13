@@ -3,13 +3,8 @@
   <head>
     <title>Product List</title>
     <link rel="stylesheet" href="style.css" />
-    <style>
-      .pagination button:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-      }
-    </style>
   </head>
+
   <body>
     <div class="container">
       <h2>Product List</h2>
@@ -17,17 +12,17 @@
       <table>
         <thead>
           <tr>
-            <th>Product ID</th>
-            <th>Product Name</th>
+            <th>ID</th>
+            <th>Name</th>
             <th>Category ID</th>
-            <th>Category Name</th>
+            <th>Category</th>
           </tr>
         </thead>
         <tbody id="table"></tbody>
       </table>
 
       <div class="pagination">
-        <button id="prevBtn">Prev</button>
+        <button id="prevBtn">Previous</button>
         <span id="page">1</span>
         <button id="nextBtn">Next</button>
       </div>
@@ -48,18 +43,15 @@
       const nextBtn = document.getElementById("nextBtn");
 
       function load() {
-        fetch("/products-list?page=" + page)
+        fetch("/products/list?page=" + page)
           .then((r) => r.json())
           .then((res) => {
-            const data = res.data;
             totalPages = res.totalPages;
-
             let rows = "";
-            data.forEach((p) => {
-              rows += `<tr><td>${p.product_id}</td><td>${p.product_name}</td><td>${p.category_id}</td><td>${p.category_name}</td></tr>`;
+            res.data.forEach((p) => {
+              rows = rows + `<tr><td>${p.product_id}</td><td>${p.product_name}</td><td>${p.category_id}</td><td>${p.category_name}</td></tr>`;
             });
             tableBody.innerHTML = rows;
-
             pageSpan.innerText = page;
             prevBtn.disabled = page <= 1;
             nextBtn.disabled = page >= totalPages;
@@ -78,7 +70,6 @@
           load();
         }
       };
-
       load();
     </script>
   </body>
